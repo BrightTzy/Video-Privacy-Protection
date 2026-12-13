@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+models/*.pt
+models/*.onnx
+models/.ultralytics/
+.DS_Store
