@@ -1,26 +1,54 @@
-# Automatic Video Privacy Protection (Streamlit + YOLO11)
+# Automatic Video Privacy Protection (Face & Head-to-Neck Blurring)
 
-A simple, clean Streamlit application that automatically detects people in uploaded videos or a live webcam feed and blurs their face, upper head, and neck region while keeping the rest of the frame clear.
-
-## Models Used
-
-- **Person Detection**: **YOLO11n** (`models/yolo11n.pt`, COCO class `person`) with automatic OpenCV HOG fallback.
-- **Face Detection**: **OpenCV YuNet** (`models/face_detection_yunet_2023mar.onnx`) inside each person's upper region plus a full-frame safety pass, with Haar cascade + upper-person-region fallback when a face is not visible.
+A simple Python web application built with **Streamlit**, **YOLO11**, and **OpenCV YuNet** that automatically detects people in uploaded videos or a live webcam feed and blurs their face, upper head, and neck while keeping the rest of the frame clear.
 
 ## Features
 
-- **Upload Video Tab**: Supports MP4, AVI, MOV, and MKV; processes every frame while preserving resolution and FPS; handles empty frames cleanly; provides built-in video preview and one-click MP4 download.
-- **Live Camera Tab**: Real-time webcam privacy blurring with Start/Stop toggle and camera selector.
-- **Sidebar Controls**: Switch between Gaussian Blur and Pixelation, adjust blur strength, and tune person detection confidence.
+- **Upload Video**: Supports MP4, AVI, MOV, and MKV files. Processes the full video frame-by-frame while preserving original resolution and frame rate.
+- **Live Camera**: Real-time webcam privacy blurring with Start/Stop toggle and low-latency streaming.
+- **Multi-Person Detection**: Detects multiple people in each frame using **YOLO11n** (`yolo11n.pt`), with automatic OpenCV HOG fallback.
+- **Face & Head-to-Neck Blurring**: Locates faces inside each person region using **OpenCV YuNet**, expands the blur region upward across the head and downward toward the neck, and falls back to the upper-person region when a face is not visible.
+- **Customizable Blur**: Choose between **Gaussian Blur** and **Pixelate**, and adjust blur strength and detection confidence from the sidebar.
+- **Preview & Download**: Preview the anonymized video directly in the browser and download it as an MP4 file.
+- **Empty Frame Handling**: Frames with no detected people or faces pass through cleanly without errors.
 
-## Run
+## Project Structure
+
+```text
+Assignment3_Streamlit/
+├── app.py                  # Streamlit web UI (Upload Video & Live Camera)
+├── core/
+│   ├── detector.py         # YOLO11n person detection + YuNet face detection
+│   ├── blur.py             # Head-to-neck region estimation & selective blurring
+│   └── video.py            # Video processing pipeline & threaded webcam reader
+├── models/
+│   ├── yolo11n.pt
+│   └── face_detection_yunet_2023mar.onnx
+├── tests/
+│   └── test_core.py        # Unit tests
+└── requirements.txt
+```
+
+## Installation
 
 ```bash
-cd "/Users/bright/Desktop/2-2026/Deep Learning/Assignment3_Streamlit"
+cd Assignment3_Streamlit
+pip install -r requirements.txt
+```
+
+## Usage
+
+Run the Streamlit app:
+
+```bash
 streamlit run app.py
 ```
 
-## Run Tests
+1. Open the local URL shown in the terminal (usually `http://localhost:8501`).
+2. Use the **Upload Video** tab to upload a video, click **Process Video**, preview the result, and download the anonymized MP4.
+3. Or switch to the **Live Camera** tab and toggle **Start Live Camera** for real-time privacy blurring.
+
+## Running Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
